@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: dairy-collection-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_ORIGIN
+        sync: false # Set to your production HTTPS frontend origin(s), comma-separated
+      - key: MONGODB_URI
+        sync: false # Set to your dedicated production MongoDB Atlas replica-set URI
+      - key: JWT_ACCESS_SECRET
+        sync: false # Random 32+ character secret
+      - key: JWT_REFRESH_SECRET
+        sync: false # Distinct random 32+ character secret
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: FIELD_ENCRYPTION_KEY
+        sync: false # Random 64-character hex string (32 bytes for AES-256-GCM)
