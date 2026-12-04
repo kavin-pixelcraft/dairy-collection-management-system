@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import axios from 'axios';
 import { Calculator } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import {
@@ -164,25 +164,32 @@ export function CollectionFormModal({
     }
   }, [watchedFarmerId, farmers, isEdit, watchedMilkType, setValue]);
 
-  const debouncedQuoteParams = useDebounce(
-    {
+  const quoteParams = useMemo(
+    () => ({
       milkType: watchedMilkType,
       collectionDate: watchedDate,
       quantityLitres: watchedQty,
       fatPercentage: watchedFat,
       snfPercentage: watchedSnf,
-    },
-    250
+    }),
+    [watchedMilkType, watchedDate, watchedQty, watchedFat, watchedSnf]
   );
 
+  const debouncedQuoteParams = useDebounce(quoteParams, 250);
+
   useEffect(() => {
-    if (!isOpen) return;
-    const qtyValid = twoDecimalRegex.test(debouncedQuoteParams.quantityLitres.trim()) &&
+    if (!isOpen) {
+      setQuoting(false);
+      return;
+    }
+    const qtyValid =
+      twoDecimalRegex.test(debouncedQuoteParams.quantityLitres.trim()) &&
       Number(debouncedQuoteParams.quantityLitres) >= 0.1;
     const fatValid = oneDecimalRegex.test(debouncedQuoteParams.fatPercentage.trim());
     const snfValid = oneDecimalRegex.test(debouncedQuoteParams.snfPercentage.trim());
 
     if (!qtyValid || !fatValid || !snfValid) {
+      setQuoting(false);
       setQuote(null);
       setQuoteError(null);
       return;
