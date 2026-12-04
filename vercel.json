@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://REPLACE_WITH_YOUR_RENDER_BACKEND_URL/api/:path*"
+      "destination": "https://dairy-collection-management-system.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
